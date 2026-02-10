@@ -1,0 +1,231 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+    <title>NexAI Pro</title>  
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>  
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">  
+    <style>  
+        /* --- 🎨 OLD PROFESSIONAL THEME (Back to Basics) --- */  
+        :root {  
+            --bg-color: #0f0f10;       /* Wohi purana Dark Grey */  
+            --chat-bg: #1a1a1a;  
+            --user-msg-bg: #2563eb;    /* Pro Blue */  
+            --ai-msg-bg: #27272a;      /* Clean Grey Bubble */  
+            --text-color: #e3e3e3;  
+            --accent-color: #3b82f6;  
+        }  
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }  body { background-color: var(--bg-color); color: var(--text-color); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }  
+
+    /* --- Header --- */  
+    .header { padding: 15px 20px; text-align: center; background: rgba(15, 15, 16, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid #333; position: fixed; top: 0; width: 100%; z-index: 10; }  
+    .header h1 { font-size: 1.2rem; font-weight: 600; background: linear-gradient(to right, #fff, #aaa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }  
+
+    /* --- Chat Area --- */  
+    .chat-container { flex: 1; width: 100%; max-width: 900px; margin: 50px auto 0; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding-bottom: 100px; scroll-behavior: smooth; }  
+      
+    #welcomeScreen { margin: auto; text-align: center; animation: fadeIn 0.8s ease-out; }  
+    #welcomeScreen h1 { font-size: 3.5rem; font-weight: 700; letter-spacing: -1px; background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }  
+    #welcomeScreen p { color: #888; font-size: 1.1rem; margin-top: 15px; }  
+
+    .message-wrapper { display: flex; width: 100%; }  
+    .message-wrapper.user { justify-content: flex-end; }  
+    .message-wrapper.ai { justify-content: flex-start; }  
+
+    .message { max-width: 85%; padding: 14px 18px; border-radius: 20px; font-size: 1rem; line-height: 1.6; word-wrap: break-word; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: relative; }  
+      
+    .user-message { background-color: var(--user-msg-bg); color: #fff; border-bottom-right-radius: 4px; animation: popIn 0.3s ease-out; }  
+      
+    /* AI Message me animation hata di taaki typing effect smooth lage */  
+    .ai-message { background-color: var(--ai-msg-bg); color: var(--text-color); border-bottom-left-radius: 4px; }  
+
+    /* --- Image Fix (Perfect Size) --- */  
+    .ai-message img { max-width: 100%; height: auto; border-radius: 12px; margin-top: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: block; }  
+
+    /* --- Loading Dots --- */  
+    .loading-dots { display: flex; gap: 4px; padding: 10px 5px; }  
+    .dot { width: 8px; height: 8px; background: #888; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }  
+    .dot:nth-child(1) { animation-delay: -0.32s; }  
+    .dot:nth-child(2) { animation-delay: -0.16s; }  
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }  
+
+    /* --- Input Area --- */  
+    .input-wrapper { width: 100%; background: rgba(15, 15, 16, 0.9); backdrop-filter: blur(20px); border-top: 1px solid #333; padding: 15px; position: fixed; bottom: 0; left: 0; z-index: 100; }  
+    .input-box { max-width: 900px; margin: 0 auto; background: #27272a; border-radius: 25px; padding: 8px 15px 8px 20px; display: flex; align-items: flex-end; border: 1px solid #333; transition: border-color 0.3s; }  
+    .input-box:focus-within { border-color: var(--accent-color); }  
+    textarea { flex: 1; background: transparent; border: none; color: white; height: 24px; max-height: 120px; outline: none; font-size: 16px; resize: none; padding: 0; line-height: 24px; }  
+    .send-btn { background: var(--accent-color); width: 36px; height: 36px; border-radius: 50%; border: none; margin-left: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s, background 0.3s; }  
+    .send-btn:hover { background: #2563eb; transform: scale(1.05); }  
+    .send-btn svg { width: 18px; height: 18px; fill: white; margin-left: 2px; }  
+
+    /* Code Block Styling */  
+    pre { background: #111; padding: 15px; border-radius: 8px; overflow-x: auto; margin: 10px 0; border: 1px solid #333; }  
+    code { color: #ffab70; font-family: monospace; font-size: 0.9em; }  
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }  
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }  
+</style>
+
+</head>  
+<body>  
+    <div class="header"><h1>NexAI Pro</h1></div>  
+    <div class="chat-container" id="chatContainer">  
+        <div id="welcomeScreen">  
+            <h1>NexAI</h1>  
+            <p>Your Professional AI Assistant.<br>Ready to help.</p>  
+        </div>  
+    </div>  <div class="input-wrapper">  
+    <div class="input-box">  
+        <textarea id="userInput" placeholder="Message NexAI..." rows="1" oninput="autoResize(this)"></textarea>  
+        <button class="send-btn" onclick="sendMessage()">  
+            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>  
+        </button>  
+    </div>  
+</div>  
+
+<script>  
+    // ✅ YOUR LINK IS SECURE HERE  
+    const webhookUrl = "https://myabhai762.app.n8n.cloud/webhook/52c04f26-c285-4687-80a8-88435fc6e162";   
+
+    const chatContainer = document.getElementById('chatContainer');  
+    const userInput = document.getElementById('userInput');  
+    const welcomeScreen = document.getElementById('welcomeScreen');  
+
+    function autoResize(textarea) {  
+        textarea.style.height = 'auto';  
+        textarea.style.height = textarea.scrollHeight + 'px';  
+    }  
+
+    function getSessionId() {  
+        let sessionId = localStorage.getItem("chatSessionId");  
+        if (!sessionId) {  
+            sessionId = "user_" + Math.random().toString(36).substring(2, 15);  
+            localStorage.setItem("chatSessionId", sessionId);  
+        }  
+        return sessionId;  
+    }  
+    const mySessionId = getSessionId();   
+
+    userInput.addEventListener("keypress", (e) => { if(e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } });  
+
+    async function sendMessage() {  
+        const text = userInput.value.trim();  
+        if (!text) return;  
+
+        if (welcomeScreen) welcomeScreen.style.display = 'none';  
+        addMessage(text, 'user');  
+        userInput.value = '';  
+        userInput.style.height = '24px'; // Reset height  
+
+        const loadingId = 'loading-' + Date.now();  
+        showLoading(loadingId);  
+
+        try {  
+            const response = await fetch(webhookUrl, {  
+                method: 'POST', headers: { 'Content-Type': 'application/json' },  
+                body: JSON.stringify({   
+                    query: text,   
+                    sessionId: mySessionId   
+                })   
+            });  
+              
+            if (!response.ok) throw new Error("Server Error");  
+            let data = await response.json();  
+            if (Array.isArray(data)) data = data[0];  
+              
+            let reply = data.output || data.text || "I am thinking...";  
+
+            // Remove loading animation  
+            document.getElementById(loadingId).remove();  
+
+            // ✨ MAGIC: Use Typing Effect with Old Design  
+            typeWriterEffect(reply);  
+
+        } catch (error) {  
+            document.getElementById(loadingId).innerText = "⚠️ Error: " + error.message;  
+        }  
+    }  
+
+    function addMessage(text, sender) {  
+        const wrapper = document.createElement('div');  
+        wrapper.className = `message-wrapper ${sender}`;  
+        const div = document.createElement('div');  
+        div.className = `message ${sender}-message`;  
+        div.innerText = text;  
+        wrapper.appendChild(div);  
+        chatContainer.appendChild(wrapper);  
+        scrollToBottom();  
+    }  
+
+    function showLoading(id) {  
+        const wrapper = document.createElement('div');  
+        wrapper.className = 'message-wrapper ai';  
+        const div = document.createElement('div');  
+        div.className = 'message ai-message';  
+        div.id = id;  
+        div.innerHTML = '<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';  
+        wrapper.appendChild(div);  
+        chatContainer.appendChild(wrapper);  
+        scrollToBottom();  
+    }  
+
+    // ✨ TYPING EFFECT FUNCTION (Clean Logic) ✨  
+    function typeWriterEffect(text) {  
+        const wrapper = document.createElement('div');  
+        wrapper.className = 'message-wrapper ai';  
+          
+        const div = document.createElement('div');  
+        div.className = 'message ai-message';  
+          
+        wrapper.appendChild(div);  
+        chatContainer.appendChild(wrapper);  
+
+        // Agar Photo hai, toh turant dikhao (Type mat karo)  
+        if (text.includes("![Image]")) {  
+            div.innerHTML = marked.parse(text);  
+            scrollToBottom();  
+            return;  
+        }  
+
+        let i = 0;  
+        const speed = 15; // Fast typing speed  
+
+        function type() {  
+            if (i < text.length) {  
+                // Type character by character  
+                div.innerHTML = marked.parse(text.substring(0, i + 1));  
+                i++;  
+                scrollToBottom();  
+                setTimeout(type, speed);  
+            } else {  
+                // Final render (clean up markdown)  
+                div.innerHTML = marked.parse(text);  
+                addCopyButtons(div); // Add copy buttons at the end  
+            }  
+        }  
+        type();  
+    }  
+
+    function addCopyButtons(element) {  
+        element.querySelectorAll('pre').forEach(pre => {  
+            const btn = document.createElement('button');  
+            btn.innerText = 'Copy';  
+            btn.style.cssText = 'position:absolute; top:10px; background:10px; background:rgba(255,255,255,0.1); border:none; color:#ccc; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:12px;';  
+            btn.onclick = () => {  
+                navigator.clipboard.writeText(pre.querySelector('code').innerText);  
+                btn.innerText = 'Copied!'; setTimeout(() => btn.innerText = 'Copy', 2000);  
+            };  
+            pre.style.position = 'relative';  
+            pre.appendChild(btn);  
+        });  
+    }  
+
+    function scrollToBottom() {   
+        setTimeout(() => {  
+            chatContainer.scrollTop = chatContainer.scrollHeight;   
+        }, 50);  
+    }  
+</script>
+
+</body>  
+</html>  
